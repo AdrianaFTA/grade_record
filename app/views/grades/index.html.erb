@@ -1,0 +1,33 @@
+<%# app/views/grades/index.html.erb %>
+
+<h1><%= current_user.admin? ? "All Student Grades" : "My Grades" %></h1>
+
+<% if policy(Grade).create? %>
+  <p><%= link_to "Add New Grade", new_grade_path %></p>
+<% end %>
+
+<table border="1" cellpadding="6">
+  <%# ... table headers ... %>
+  <tbody>
+    <% @grades.each do |grade| %>
+      <tr>
+        <td><%= grade.user.email %></td> <%# Display student email/name %>
+        <td><%= grade.course.name %></td>
+        <td><%= grade.score %></td>
+        <td>
+          <%= link_to "View", grade_path(grade) %>
+
+          <%# Only show Edit/Delete links if the user is authorized %>
+          <% if policy(grade).update? %>
+             | <%= link_to "Edit", edit_grade_path(grade) %>
+          <% end %>
+          <% if policy(grade).destroy? %>
+             | <%= link_to "Delete", grade_path(grade), method: :delete, data: { turbo_method: :delete, turbo_confirm: "Are you sure?" } %>
+          <% end %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<%= link_to "Logout", destroy_user_session_path, data: { turbo_method: :delete } %>

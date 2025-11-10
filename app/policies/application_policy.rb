@@ -1,49 +1,34 @@
-# app/policies/grade_policy.rb
-class GradePolicy < ApplicationPolicy
-  # The Scope determines WHICH records a user can see on the index page
-  class Scope < Scope
-    def resolve
-      if user.admin?
-        # Admin: see all grades
-        scope.all
-      else
-        # Student: only see grades belonging to them
-        scope.where(user: user)
-      end
+# app/policies/application_policy.rb
+class ApplicationPolicy
+  attr_reader :user, :record
+
+  def initialize(user, record)
+    @user = user
+    @record = record
+  end
+
+  # Default: deny everything
+  def index?; false; end
+  def show?; false; end
+  def create?; false; end
+  def new?; create?; end
+  def update?; false; end
+  def edit?; update?; end
+  def destroy?; false; end
+
+  # Scope for index actions
+  class Scope
+    def initialize(user, scope)
+      @user = user
+      @scope = scope
     end
-  end
 
-  # Check: Can the user view the list of grades? (Both can, but Scope limits student)
-  def index?
-    true
-  end
+    def resolve
+      scope.all
+    end
 
-  # Check: Can the user view a specific grade?
-  def show?
-    user.admin? || record.user == user
-  end
+    private
 
-  # Check: Can the user create/add a grade?
-  def create?
-    user.admin?
-  end
-
-  # Check: Can the user edit/update a grade?
-  def update?
-    user.admin?
-  end
-
-  # Check: Can the user delete a grade?
-  def destroy?
-    user.admin?
-  end
-
-  # New and Edit actions inherit from Create and Update
-  def new?
-    create?
-  end
-
-  def edit?
-    update?
+    attr_reader :user, :scope
   end
 end

@@ -7,7 +7,7 @@ devise :database_authenticatable, :registerable,
   validates :email, presence: true
 
   # Define roles: student (0) and admin (1)
-    enum :role, { student: 0, admin: 1 }
+    enum :role, { student: 0, admin: 1 }, default: :student
 
   # A user (student) has many grades
   has_many :grades, dependent: :destroy

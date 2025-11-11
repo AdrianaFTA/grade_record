@@ -1,29 +1,26 @@
-# app/policies/grade_policy.rb
 class GradePolicy < ApplicationPolicy
-  # Applies to Grade model
-  attr_reader :user, :grade
-
-  def initialize(user, grade)
-    @user = user
-    @grade = grade
+  class Scope < Scope
+    def resolve
+      if user.admin?
+        scope.all
+      else
+        scope.where(user_id: user.id)
+      end
+    end
   end
 
-  # Allow only admins to create grades
-  def create?
-    user.admin?
-  end
-
-  # Students can view only their own grades
-  def show?
-    user.admin? || grade.user_id == user.id
-  end
-
-  # Everyone logged in can see the index page
   def index?
     true
   end
 
-  # Admins can edit or delete grades
+  def show?
+    user.admin? || record.user_id == user.id
+  end
+
+  def create?
+    user.admin?
+  end
+
   def update?
     user.admin?
   end

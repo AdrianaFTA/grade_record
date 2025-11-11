@@ -1,6 +1,6 @@
 class Grade < ApplicationRecord
-  belongs_to :user
-  belongs_to :course
+  belongs_to :user  # the student this grade belongs to
 
-  validates :score, presence: true, numericality: { greater_than_or_equal_to: 0 }
+  validates :course, presence: true
+  validates :score, presence: true, numericality: { only_integer: true, in: 0..100 }
 end
